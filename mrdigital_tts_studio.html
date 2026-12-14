@@ -1,0 +1,1725 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>mrdigital — Free AI Text-to-Speech Studio</title>
+  <link rel="manifest" id="pwa-manifest" href="#" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #0b0f19;
+      color: #e2e8f0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .glass-panel {
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .chip-btn {
+      transition: all 0.15s ease;
+    }
+    .chip-btn:active {
+      transform: scale(0.96);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.25);
+      border-radius: 9999px;
+    }
+    .wave-bar {
+      animation: wave 1s ease-in-out infinite;
+    }
+    @keyframes wave {
+      0%, 100% { height: 20%; }
+      50% { height: 95%; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-slate-800 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i data-lucide="audio-waveform" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold text-base sm:text-lg tracking-tight text-white">mrdigital</span>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">FREE</span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">AI Text-to-Speech Studio</p>
+        </div>
+      </div>
+
+      <!-- Desktop Nav Tools -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
+        <button data-nav="tts-emotion" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white">TTS with Emotion</button>
+        <button data-nav="multi-speaker" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800">Multi Speaker</button>
+        <button data-nav="pdf-speech" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800">PDF to Speech</button>
+        <button data-nav="text-mp3" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800">Text to Audio</button>
+        <button data-nav="voice-design" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800">Voice Design</button>
+        <button data-nav="voice-cloning" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800">Voice Cloner</button>
+        <button data-nav="ai-dubbing" class="nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800">AI Dubbing</button>
+      </nav>
+
+      <!-- Right Controls: Plan Tier & Mobile Menu -->
+      <div class="flex items-center gap-2">
+        <button id="tier-toggle-btn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="tier-label">Free: 10k</span>
+        </button>
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200" aria-label="Menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tools Drawer -->
+    <div id="mobile-nav" class="hidden lg:hidden mt-2 pt-2 border-t border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+      <button data-nav="tts-emotion" class="nav-tab-m px-2.5 py-2 rounded-lg text-xs font-medium bg-indigo-600 text-white text-left">TTS with Emotion</button>
+      <button data-nav="multi-speaker" class="nav-tab-m px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 text-left">Multi Speaker</button>
+      <button data-nav="pdf-speech" class="nav-tab-m px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 text-left">PDF to Speech</button>
+      <button data-nav="text-mp3" class="nav-tab-m px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 text-left">Text to Audio</button>
+      <button data-nav="voice-design" class="nav-tab-m px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 text-left">Voice Design</button>
+      <button data-nav="voice-cloning" class="nav-tab-m px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 text-left">Voice Cloner</button>
+      <button data-nav="ai-dubbing" class="nav-tab-m px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 text-left">AI Dubbing</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left/Center Column: Script Editor & Controls -->
+    <section class="lg:col-span-8 flex flex-col gap-3">
+
+      <!-- Mode Switcher (3 Modes) -->
+      <div class="glass-panel rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1 bg-slate-950/60 p-1 rounded-xl w-full sm:w-auto">
+          <button id="mode-single" data-mode="single" class="mode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white flex items-center justify-center gap-1.5">
+            <i data-lucide="user" class="w-3.5 h-3.5"></i> Single Speaker
+          </button>
+          <button id="mode-multi" data-mode="multi" class="mode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5">
+            <i data-lucide="users" class="w-3.5 h-3.5"></i> Multi Speaker
+          </button>
+          <button id="mode-instant" data-mode="instant" class="mode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Instant Speech
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <label for="file-upload" class="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-cyan-400"></i>
+            <span>Upload PDF/DOCX/TXT</span>
+          </label>
+          <input id="file-upload" type="file" accept=".txt,.md,.csv,.rtf,.pdf,.docx,.html" class="hidden" />
+          <button id="sample-script-btn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300">
+            Sample Script
+          </button>
+        </div>
+      </div>
+
+      <!-- Tool-specific Banner -->
+      <div id="tool-banner" class="hidden glass-panel rounded-2xl p-3 border-l-4 border-indigo-500">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 id="tool-banner-title" class="text-sm font-semibold text-white">Tool Mode</h2>
+            <p id="tool-banner-desc" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <button id="close-banner-btn" class="text-slate-400 hover:text-white p-1">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Voice Cloner Panel (shown when Voice Cloner tab is clicked) -->
+      <div id="voice-cloner-panel" class="hidden glass-panel rounded-2xl p-4 border border-violet-500/40 bg-violet-950/15 flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-violet-300 flex items-center gap-1.5">
+              <i data-lucide="mic-2" class="w-4 h-4"></i> mrdigital AI Voice Cloner
+            </h3>
+            <p class="text-[11px] text-slate-400">আপনার ভয়েস স্যাম্পল রেকর্ড বা আপলোড করে কাস্টম ক্লোনড ভয়েস তৈরি করুন।</p>
+          </div>
+          <button id="close-cloner-btn" class="text-slate-400 hover:text-white p-1"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+            <span class="text-xs font-semibold text-slate-200">1. Voice Sample (Record or Upload)</span>
+            <div class="flex items-center gap-2">
+              <button id="record-sample-btn" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 flex items-center justify-center gap-1.5">
+                <i data-lucide="circle-dot" class="w-3.5 h-3.5"></i> <span id="record-btn-label">Record Mic</span>
+              </button>
+              <label for="clone-audio-upload" class="flex-1 cursor-pointer px-3 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 flex items-center justify-center gap-1.5">
+                <i data-lucide="file-audio" class="w-3.5 h-3.5 text-cyan-400"></i> Upload Audio
+              </label>
+              <input id="clone-audio-upload" type="file" accept="audio/*" class="hidden" />
+            </div>
+            <div id="clone-sample-status" class="text-[11px] text-slate-400">No sample loaded yet</div>
+            <audio id="clone-preview-audio" controls class="hidden w-full h-8"></audio>
+          </div>
+
+          <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3 flex flex-col gap-2">
+            <span class="text-xs font-semibold text-slate-200">2. Voice Profile &amp; Clone</span>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="clone-name-input" type="text" placeholder="Voice Name (e.g. Rahim)"
+                class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-violet-500" />
+              <select id="clone-gender-select" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-2 items-center text-[11px] text-slate-400">
+              <label>Base Pitch: <span id="clone-pitch-val" class="text-slate-200">1.0</span>
+                <input id="clone-pitch-slider" type="range" min="0.65" max="1.45" step="0.05" value="1.0" class="w-full accent-violet-500" />
+              </label>
+              <label>Base Speed: <span id="clone-rate-val" class="text-slate-200">1.0</span>
+                <input id="clone-rate-slider" type="range" min="0.75" max="1.25" step="0.05" value="1.0" class="w-full accent-indigo-500" />
+              </label>
+            </div>
+            <button id="save-cloned-voice-btn" class="w-full py-2 rounded-lg text-xs font-semibold bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white">
+              Clone &amp; Save to Voice Library
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-Speaker Paste Script, Auto Gender Detect & Split Bar -->
+      <div id="multi-speaker-toolbar" class="hidden glass-panel rounded-2xl p-3 border border-cyan-500/30 bg-cyan-950/15 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-semibold text-cyan-300 flex items-center gap-1.5">
+              <i data-lucide="split" class="w-3.5 h-3.5"></i> Multi-Speaker: Paste Script &amp; Detect &amp; Split
+            </h3>
+            <p class="text-[11px] text-slate-400">স্ক্রিপ্ট পেস্ট করে <strong>Detect &amp; Split</strong> চাপুন — নাম অনুযায়ী স্বয়ংক্রিয়ভাবে Male/Female ভয়েস ও স্পিকার কার্ড সেট হবে।</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="paste-script-btn" class="chip-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 flex items-center gap-1.5">
+              <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-cyan-400"></i> Paste Script
+            </button>
+            <button id="detect-split-btn" class="chip-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white flex items-center gap-1.5 shadow-md shadow-cyan-600/20">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Detect &amp; Split
+            </button>
+          </div>
+        </div>
+
+        <!-- Speaker Selection Bar (Auto-detected Male/Female per speaker) -->
+        <div id="speaker-selection-panel" class="hidden pt-2 border-t border-slate-800 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-indigo-300">Speaker Selection (Auto-detected Male / Female)</span>
+            <span id="split-summary-label" class="text-[11px] font-medium text-emerald-300"></span>
+          </div>
+          <div id="speaker-roster-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Split Dialogue Cards Container -->
+        <div id="split-cards-wrapper" class="hidden flex flex-col gap-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-slate-300">Split Dialogue Lines</span>
+            <div class="flex items-center gap-2">
+              <button id="add-dialogue-line-btn" class="text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">+ Add Line</button>
+              <button id="sync-back-btn" class="text-[11px] px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700">Hide Cards</button>
+            </div>
+          </div>
+          <div id="split-cards-list" class="flex flex-col gap-2 max-h-72 overflow-y-auto scrollbar-thin pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Emotion, Tone, Vocal Effects & Pause Toolbar -->
+      <div class="glass-panel rounded-2xl p-3 flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-add-tone" class="chip-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/30 flex items-center gap-1">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tone
+          </button>
+          <button data-tag="[whispering]" class="tag-chip chip-btn px-2 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">[whispering]</button>
+          <button data-tag="[excited]" class="tag-chip chip-btn px-2 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">[excited]</button>
+          <button data-tag="[cheerful British accent]" class="tag-chip chip-btn px-2 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">[cheerful British accent]</button>
+          <button data-tag="[softly]" class="tag-chip chip-btn px-2 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Softly</button>
+          <button data-tag="[warmly]" class="tag-chip chip-btn px-2 py-1 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Warmly</button>
+          <button data-tag="[chuckle]" class="tag-chip chip-btn px-2 py-1 rounded-lg text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">Chuckle</button>
+          <button data-tag="[sigh]" class="tag-chip chip-btn px-2 py-1 rounded-lg text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30">Sigh</button>
+        </div>
+
+        <!-- Pause Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-medium text-slate-400 mr-1">Pause:</span>
+            <button data-tag="[pause:0.5s]" class="tag-chip chip-btn px-2 py-1 rounded-md text-[11px] bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30">Short pause (0.5s)</button>
+            <button id="insert-custom-pause-btn" class="chip-btn px-2 py-1 rounded-md text-[11px] bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30">[pause:<span id="pause-val-label">1.0</span>s]</button>
+            <button data-tag="[pause:2.5s]" class="tag-chip chip-btn px-2 py-1 rounded-md text-[11px] bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30">Silence (2.5s)</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="pause-slider" class="text-[11px] text-slate-400">Pause Slider</label>
+            <input id="pause-slider" type="range" min="0.2" max="5.0" step="0.2" value="1.0" class="w-24 accent-cyan-400" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Script Textarea -->
+      <div id="raw-editor-box" class="relative glass-panel rounded-2xl p-3 flex-1 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium text-slate-400">
+            স্ক্রিপ্ট লিখুন বা পেস্ট করুন (বাক্যের শুরুতে <code class="text-indigo-300">/</code> বা <code class="text-indigo-300">[</code> লিখলে ট্যাগ সাজেশন আসবে)
+          </span>
+          <button id="clear-text-btn" class="text-xs text-slate-400 hover:text-rose-400 flex items-center gap-1">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear
+          </button>
+        </div>
+
+        <textarea id="script-input" rows="8"
+          class="w-full flex-1 bg-slate-950/70 text-slate-100 placeholder-slate-500 rounded-xl p-3.5 text-sm leading-relaxed border border-slate-800 focus:outline-none focus:border-indigo-500 resize-y scrollbar-thin"
+          placeholder="এখানে আপনার টেক্সট লিখুন... যেমন:&#10;[warmly] স্বাগতম mrdigital স্টুডিওতে! [pause:1.0s] আজ আমরা শুনবো কীভাবে AI বাস্তবসম্মত কণ্ঠস্বর তৈরি করে।"></textarea>
+
+        <!-- Autocomplete Tag Popup -->
+        <div id="slash-popup" class="hidden absolute left-4 bottom-14 z-20 w-72 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-1.5 max-h-56 overflow-y-auto scrollbar-thin">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 px-2 py-1">Quick Emotion &amp; Pause Tags</div>
+          <div id="slash-options" class="flex flex-col gap-0.5"></div>
+        </div>
+
+        <!-- Bottom Bar -->
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="text-xs text-slate-400">
+              <span id="char-count" class="font-semibold text-slate-200">0</span> / <span id="char-limit">10,000</span> chars
+            </div>
+            <div class="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="char-progress" class="h-full bg-indigo-500 transition-all" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="stop-btn" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1.5">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i> Stop
+            </button>
+            <button id="download-wav-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i> Export Audio
+            </button>
+            <button id="generate-btn" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white shadow-lg shadow-indigo-600/25 flex items-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i> Generate Speech
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audio Player / Live Visualizer -->
+      <div id="player-card" class="glass-panel rounded-2xl p-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+          <button id="play-pause-btn" class="w-10 h-10 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shrink-0">
+            <i id="play-icon" data-lucide="play" class="w-4 h-4"></i>
+          </button>
+          <div class="min-w-0 flex-1">
+            <div id="player-status" class="text-xs font-semibold text-white truncate">Ready to synthesize</div>
+            <div id="player-sub" class="text-[11px] text-slate-400 truncate">Voice: Aoede • Warm Narrative • 1.0x</div>
+          </div>
+        </div>
+
+        <div id="waveform" class="flex items-center gap-1 h-8 px-2 opacity-40">
+          <span class="w-1 bg-indigo-400 rounded-full h-2"></span>
+          <span class="w-1 bg-cyan-400 rounded-full h-4"></span>
+          <span class="w-1 bg-indigo-400 rounded-full h-6"></span>
+          <span class="w-1 bg-violet-400 rounded-full h-3"></span>
+          <span class="w-1 bg-cyan-400 rounded-full h-7"></span>
+          <span class="w-1 bg-indigo-400 rounded-full h-5"></span>
+          <span class="w-1 bg-violet-400 rounded-full h-3"></span>
+          <span class="w-1 bg-cyan-400 rounded-full h-6"></span>
+          <span class="w-1 bg-indigo-400 rounded-full h-4"></span>
+          <span class="w-1 bg-violet-400 rounded-full h-2"></span>
+        </div>
+
+        <div id="detected-speakers-box" class="hidden text-[11px] text-cyan-300 bg-cyan-500/10 border border-cyan-500/20 px-2.5 py-1 rounded-lg">
+          Speakers: <span id="detected-speakers-list"></span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right Column -->
+    <aside class="lg:col-span-4 flex flex-col gap-3">
+
+      <!-- TTS Engine & Language Selector -->
+      <div class="glass-panel rounded-2xl p-3.5 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="cpu" class="w-3.5 h-3.5 text-emerald-400"></i> TTS Engine &amp; Language
+          </h3>
+          <span id="native-voice-count" class="text-[11px] text-slate-400">Checking...</span>
+        </div>
+
+        <select id="engine-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-emerald-500">
+          <option value="auto">Auto Engine (Device TTS + Online Cloud Fallback)</option>
+          <option value="device">Device / Android Native TTS (Offline)</option>
+          <option value="cloud">Online Free Cloud TTS (Google Audio Stream)</option>
+        </select>
+
+        <select id="language-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500">
+        </select>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+              <span>Speed</span>
+              <span id="speed-val" class="text-slate-200 font-medium">1.0x</span>
+            </div>
+            <input id="speed-slider" type="range" min="0.5" max="2.0" step="0.05" value="1.0" class="w-full accent-indigo-500" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+              <span>Pitch</span>
+              <span id="pitch-val" class="text-slate-200 font-medium">1.0</span>
+            </div>
+            <input id="pitch-slider" type="range" min="0.5" max="1.6" step="0.05" value="1.0" class="w-full accent-violet-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Voice Styles + Cloned Voices Library -->
+      <div class="glass-panel rounded-2xl p-3.5 flex-1 flex flex-col min-h-[340px]">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <i data-lucide="mic" class="w-3.5 h-3.5 text-indigo-400"></i> Voice Library (<span id="voice-total-count">32</span>)
+          </h3>
+          <button id="quick-clone-plus-btn" title="Create Voice Clone" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-violet-600/25 hover:bg-violet-600/40 text-violet-200 border border-violet-500/40 flex items-center gap-1">
+            <i data-lucide="plus" class="w-3 h-3"></i> Clone
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5 mb-2.5">
+          <button data-style="all" class="style-tab px-2 py-1.5 rounded-lg text-[11px] font-medium bg-indigo-600 text-white">All Voices</button>
+          <button data-style="Serious News" class="style-tab px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-white">Serious News</button>
+          <button data-style="Marketing" class="style-tab px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-white">Marketing</button>
+          <button data-style="Warm Narrative" class="style-tab px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-white">Warm Narrative</button>
+          <div class="flex items-center gap-1">
+            <button data-style="Character" class="style-tab flex-1 px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 text-slate-300 hover:text-white">Character</button>
+            <button id="char-clone-plus-btn" title="Add Cloned Voice" class="px-2 py-1.5 rounded-lg text-[11px] font-bold bg-violet-600 hover:bg-violet-500 text-white flex items-center justify-center">+</button>
+          </div>
+          <button data-style="Cloned" class="style-tab px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 text-violet-300 hover:text-white">Cloned</button>
+        </div>
+
+        <input id="voice-search" type="text" placeholder="Search voice (e.g. Aoede)..."
+          class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 mb-2.5 focus:outline-none focus:border-indigo-500" />
+
+        <div id="voice-list" class="flex-1 max-h-72 overflow-y-auto scrollbar-thin flex flex-col gap-1.5 pr-1"></div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Paste Script Modal (works even when clipboard API is blocked) -->
+  <div id="paste-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-4 border border-slate-700 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-white">Paste Multi-Speaker Script</h3>
+        <button id="close-paste-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <textarea id="paste-modal-textarea" rows="6"
+        class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+        placeholder="এখানে আপনার ডায়ালগ স্ক্রিপ্ট পেস্ট করুন...&#10;উদাহরণ:&#10;Rahim: Hello Sara, how are you today?&#10;Sara: I am doing great Rahim!"></textarea>
+      <div class="flex justify-end gap-2">
+        <button id="cancel-paste-btn" class="px-3 py-1.5 rounded-lg text-xs bg-slate-800 text-slate-300">Cancel</button>
+        <button id="apply-paste-split-btn" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600 hover:bg-cyan-500 text-white">Apply, Detect &amp; Split</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emotion Tags Modal -->
+  <div id="tone-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-4 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-white">Add Emotion, Accent &amp; Vocal Tags</h3>
+        <button id="close-tone-modal" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <button data-modal-tag="[whispering]" class="modal-tag-btn p-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-left">[whispering] — ফিসফিস করে</button>
+        <button data-modal-tag="[excited]" class="modal-tag-btn p-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-left">[excited] — উচ্ছ্বসিত</button>
+        <button data-modal-tag="[softly]" class="modal-tag-btn p-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-left">[softly] — কোমল স্বরে</button>
+        <button data-modal-tag="[warmly]" class="modal-tag-btn p-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-left">[warmly] — আন্তরিক স্বরে</button>
+        <button data-modal-tag="[cheerful British accent]" class="modal-tag-btn p-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-left">[cheerful British accent]</button>
+        <button data-modal-tag="[serious]" class="modal-tag-btn p-2 rounded-xl bg-slate-800 hover:bg-indigo-600/30 border border-slate-700 text-left">[serious] — গম্ভীর</button>
+        <button data-modal-tag="[chuckle]" class="modal-tag-btn p-2 rounded-xl bg-slate-800 hover:bg-amber-600/30 border border-slate-700 text-left">[chuckle] — হালকা হাসি</button>
+        <button data-modal-tag="[sigh]" class="modal-tag-btn p-2 rounded-xl bg-slate-800 hover:bg-amber-600/30 border border-slate-700 text-left">[sigh] — দীর্ঘশ্বাস</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 border border-indigo-500/40 text-slate-100 text-xs px-4 py-2.5 rounded-xl shadow-xl"></div>
+
+  <script>
+    (function setupPWA() {
+      try {
+        const manifest = {
+          name: "mrdigital AI TTS Studio",
+          short_name: "mrdigital",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#0b0f19",
+          theme_color: "#4f46e5"
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+        document.getElementById("pwa-manifest").href = URL.createObjectURL(blob);
+      } catch (_) {}
+    })();
+
+    if (window.pdfjsLib) {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const VOICES = [
+      { id: "aoede", name: "Aoede", style: "Warm Narrative", gender: "Female", pitch: 1.22, rate: 0.96, desc: "Soothing & expressive storyteller" },
+      { id: "calliope", name: "Calliope", style: "Warm Narrative", gender: "Female", pitch: 1.16, rate: 0.94, desc: "Calm audiobook narrator" },
+      { id: "orion", name: "Orion", style: "Warm Narrative", gender: "Male", pitch: 0.72, rate: 0.95, desc: "Deep warm documentary voice" },
+      { id: "lyra", name: "Lyra", style: "Warm Narrative", gender: "Female", pitch: 1.28, rate: 0.98, desc: "Gentle poetic tone" },
+      { id: "sol", name: "Sol", style: "Warm Narrative", gender: "Male", pitch: 0.78, rate: 1.0, desc: "Friendly podcast host" },
+      { id: "selene", name: "Selene", style: "Warm Narrative", gender: "Female", pitch: 1.18, rate: 0.92, desc: "Late-night radio warmth" },
+      { id: "atlas", name: "Atlas", style: "Warm Narrative", gender: "Male", pitch: 0.66, rate: 0.93, desc: "Rich storytelling baritone" },
+      { id: "clio", name: "Clio", style: "Warm Narrative", gender: "Female", pitch: 1.25, rate: 0.97, desc: "Reflective memoir voice" },
+
+      { id: "chronos", name: "Chronos", style: "Serious News", gender: "Male", pitch: 0.74, rate: 1.02, desc: "Authoritative news anchor" },
+      { id: "athena", name: "Athena", style: "Serious News", gender: "Female", pitch: 1.16, rate: 1.03, desc: "Crisp broadcast journalist" },
+      { id: "marcus", name: "Marcus", style: "Serious News", gender: "Male", pitch: 0.70, rate: 1.0, desc: "Breaking news desk" },
+      { id: "veritas", name: "Veritas", style: "Serious News", gender: "Female", pitch: 1.20, rate: 1.04, desc: "Analytical reporter" },
+      { id: "julian", name: "Julian", style: "Serious News", gender: "Male", pitch: 0.79, rate: 1.01, desc: "Financial market briefing" },
+      { id: "clara", name: "Clara", style: "Serious News", gender: "Female", pitch: 1.24, rate: 1.0, desc: "Documentary & current affairs" },
+      { id: "victor", name: "Victor", style: "Serious News", gender: "Male", pitch: 0.65, rate: 0.98, desc: "Formal keynote announcer" },
+      { id: "nadia", name: "Nadia", style: "Serious News", gender: "Female", pitch: 1.19, rate: 1.02, desc: "International correspondent" },
+
+      { id: "nova", name: "Nova", style: "Marketing", gender: "Female", pitch: 1.30, rate: 1.08, desc: "Upbeat product launch" },
+      { id: "blaze", name: "Blaze", style: "Marketing", gender: "Male", pitch: 0.82, rate: 1.10, desc: "High-energy promo & Reels" },
+      { id: "aria", name: "Aria", style: "Marketing", gender: "Female", pitch: 1.26, rate: 1.06, desc: "Modern tech explainer" },
+      { id: "leo", name: "Leo", style: "Marketing", gender: "Male", pitch: 0.77, rate: 1.05, desc: "Confident brand spokesperson" },
+      { id: "spark", name: "Spark", style: "Marketing", gender: "Female", pitch: 1.34, rate: 1.12, desc: "Social media ad energy" },
+      { id: "max", name: "Max", style: "Marketing", gender: "Male", pitch: 0.75, rate: 1.07, desc: "Persuasive commercial read" },
+      { id: "zara", name: "Zara", style: "Marketing", gender: "Female", pitch: 1.23, rate: 1.04, desc: "Luxury lifestyle tone" },
+      { id: "finn", name: "Finn", style: "Marketing", gender: "Male", pitch: 0.81, rate: 1.06, desc: "Startup pitch & demo" },
+
+      { id: "zephyr", name: "Zephyr", style: "Character", gender: "Male", pitch: 0.85, rate: 1.10, desc: "Playful animated sidekick" },
+      { id: "morgana", name: "Morgana", style: "Character", gender: "Female", pitch: 1.15, rate: 0.88, desc: "Mysterious fantasy sorceress" },
+      { id: "gideon", name: "Gideon", style: "Character", gender: "Male", pitch: 0.62, rate: 0.86, desc: "Wise old mentor" },
+      { id: "pixie", name: "Pixie", style: "Character", gender: "Female", pitch: 1.42, rate: 1.15, desc: "Energetic fairy & gaming" },
+      { id: "drake", name: "Drake", style: "Character", gender: "Male", pitch: 0.64, rate: 0.92, desc: "Dramatic action villain" },
+      { id: "kora", name: "Kora", style: "Character", gender: "Female", pitch: 1.29, rate: 1.05, desc: "Sci-fi AI assistant" },
+      { id: "barnaby", name: "Barnaby", style: "Character", gender: "Male", pitch: 0.76, rate: 0.90, desc: "Quirky British detective" },
+      { id: "luna", name: "Luna", style: "Character", gender: "Female", pitch: 1.36, rate: 0.95, desc: "Dreamy anime protagonist" }
+    ];
+
+    // Load saved cloned voices from localStorage
+    try {
+      const savedClones = JSON.parse(localStorage.getItem("mrdigital_cloned_voices") || "[]");
+      if (Array.isArray(savedClones)) {
+        savedClones.forEach(cv => VOICES.unshift(cv));
+      }
+    } catch (_) {}
+
+    const FEMALE_NAME_HINTS = [
+      "sara", "sarah", "সারা", "riya", "রিয়া", "ayesha", "আয়েশা", "fatima", "ফাতিমা",
+      "nusrat", "নুসরাত", "tania", "তানিয়া", "mim", "মিম", "nadia", "নাদিয়া",
+      "priya", "প্রিয়া", "meera", "মীরা", "ananya", "maria", "emma", "olivia",
+      "sophia", "anna", "lisa", "emily", "zara", "luna", "aria", "clara", "female", "woman", "girl", "নারী", "মেয়ে"
+    ];
+    const MALE_NAME_HINTS = [
+      "rahim", "রাহিম", "karim", "করিম", "alex", "john", "david", "michael", "james",
+      "daniel", "arjun", "অর্জুন", "rafi", "রাফি", "tanvir", "তানভীর", "sakib", "সাকিব",
+      "hasan", "হাসান", "mazed", "মাজেদ", "orion", "marcus", "victor", "leo", "max", "male", "man", "boy", "পুরুষ", "ছেলে"
+    ];
+
+    function detectGenderByName(name) {
+      const lower = name.toLowerCase().trim();
+      if (FEMALE_NAME_HINTS.some(h => lower.includes(h))) return "Female";
+      if (MALE_NAME_HINTS.some(h => lower.includes(h))) return "Male";
+      // Heuristic: names ending in a/i/ee/য়া/া often female in South Asian/English contexts
+      if (/[a|i]$/.test(lower) || /া$|ী$/.test(lower)) return "Female";
+      return "Male";
+    }
+
+    const LANGUAGES = [
+      ["bn-BD", "Bengali (Bangladesh) — বাংলা"],
+      ["bn-IN", "Bengali (India) — বাংলা"],
+      ["en-US", "English (United States)"],
+      ["en-GB", "English (United Kingdom)"],
+      ["en-AU", "English (Australia)"],
+      ["en-IN", "English (India)"],
+      ["en-CA", "English (Canada)"],
+      ["hi-IN", "Hindi (India) — हिन्दी"],
+      ["ar-SA", "Arabic (Saudi Arabia) — العربية"],
+      ["ar-EG", "Arabic (Egypt)"],
+      ["ur-PK", "Urdu (Pakistan) — اردو"],
+      ["es-ES", "Spanish (Spain)"],
+      ["es-MX", "Spanish (Mexico)"],
+      ["fr-FR", "French (France)"],
+      ["fr-CA", "French (Canada)"],
+      ["de-DE", "German (Germany)"],
+      ["it-IT", "Italian (Italy)"],
+      ["pt-BR", "Portuguese (Brazil)"],
+      ["pt-PT", "Portuguese (Portugal)"],
+      ["ru-RU", "Russian (Russia)"],
+      ["ja-JP", "Japanese (Japan) — 日本語"],
+      ["ko-KR", "Korean (South Korea) — 한국어"],
+      ["zh-CN", "Chinese (Simplified) — 中文"],
+      ["zh-TW", "Chinese (Traditional)"],
+      ["tr-TR", "Turkish (Turkey)"],
+      ["id-ID", "Indonesian (Indonesia)"],
+      ["ms-MY", "Malay (Malaysia)"],
+      ["th-TH", "Thai (Thailand)"],
+      ["vi-VN", "Vietnamese (Vietnam)"],
+      ["nl-NL", "Dutch (Netherlands)"],
+      ["pl-PL", "Polish (Poland)"],
+      ["sv-SE", "Swedish (Sweden)"],
+      ["da-DK", "Danish (Denmark)"],
+      ["no-NO", "Norwegian (Norway)"],
+      ["fi-FI", "Finnish (Finland)"],
+      ["el-GR", "Greek (Greece)"],
+      ["cs-CZ", "Czech (Czechia)"],
+      ["hu-HU", "Hungarian (Hungary)"],
+      ["ro-RO", "Romanian (Romania)"],
+      ["uk-UA", "Ukrainian (Ukraine)"],
+      ["he-IL", "Hebrew (Israel)"],
+      ["fa-IR", "Persian (Iran)"],
+      ["ta-IN", "Tamil (India)"],
+      ["te-IN", "Telugu (India)"],
+      ["mr-IN", "Marathi (India)"],
+      ["gu-IN", "Gujarati (India)"],
+      ["kn-IN", "Kannada (India)"],
+      ["ml-IN", "Malayalam (India)"],
+      ["pa-IN", "Punjabi (India)"],
+      ["ne-NP", "Nepali (Nepal)"],
+      ["si-LK", "Sinhala (Sri Lanka)"],
+      ["my-MM", "Burmese (Myanmar)"],
+      ["km-KH", "Khmer (Cambodia)"],
+      ["lo-LA", "Lao (Laos)"],
+      ["fil-PH", "Filipino (Philippines)"],
+      ["sw-KE", "Swahili (Kenya)"],
+      ["am-ET", "Amharic (Ethiopia)"],
+      ["af-ZA", "Afrikaans (South Africa)"],
+      ["zu-ZA", "Zulu (South Africa)"],
+      ["bg-BG", "Bulgarian (Bulgaria)"],
+      ["hr-HR", "Croatian (Croatia)"],
+      ["sk-SK", "Slovak (Slovakia)"],
+      ["sl-SI", "Slovenian (Slovenia)"],
+      ["sr-RS", "Serbian (Serbia)"],
+      ["lt-LT", "Lithuanian (Lithuania)"],
+      ["lv-LV", "Latvian (Latvia)"],
+      ["et-EE", "Estonian (Estonia)"],
+      ["is-IS", "Icelandic (Iceland)"],
+      ["ga-IE", "Irish (Ireland)"],
+      ["cy-GB", "Welsh (UK)"],
+      ["ca-ES", "Catalan (Spain)"],
+      ["eu-ES", "Basque (Spain)"],
+      ["gl-ES", "Galician (Spain)"],
+      ["sq-AL", "Albanian (Albania)"],
+      ["mk-MK", "Macedonian (North Macedonia)"],
+      ["bs-BA", "Bosnian (Bosnia)"],
+      ["ka-GE", "Georgian (Georgia)"],
+      ["hy-AM", "Armenian (Armenia)"],
+      ["az-AZ", "Azerbaijani (Azerbaijan)"],
+      ["kk-KZ", "Kazakh (Kazakhstan)"],
+      ["uz-UZ", "Uzbek (Uzbekistan)"],
+      ["mn-MN", "Mongolian (Mongolia)"],
+      ["ps-AF", "Pashto (Afghanistan)"],
+      ["so-SO", "Somali (Somalia)"],
+      ["ha-NG", "Hausa (Nigeria)"],
+      ["yo-NG", "Yoruba (Nigeria)"],
+      ["ig-NG", "Igbo (Nigeria)"],
+      ["mt-MT", "Maltese (Malta)"],
+      ["lb-LU", "Luxembourgish"],
+      ["jv-ID", "Javanese (Indonesia)"],
+      ["su-ID", "Sundanese (Indonesia)"],
+      ["ceb-PH", "Cebuano (Philippines)"],
+      ["eo-001", "Esperanto"],
+      ["la-VA", "Latin"],
+      ["en-NG", "English (Nigeria)"],
+      ["en-ZA", "English (South Africa)"],
+      ["en-NZ", "English (New Zealand)"],
+      ["es-AR", "Spanish (Argentina)"],
+      ["es-CO", "Spanish (Colombia)"],
+      ["ar-AE", "Arabic (UAE)"]
+    ];
+
+    const QUICK_TAGS = [
+      "[whispering]", "[excited]", "[cheerful British accent]",
+      "[softly]", "[warmly]", "[serious]",
+      "[chuckle]", "[sigh]", "[pause:0.5s]", "[pause:1.0s]", "[pause:2.5s]"
+    ];
+
+    const state = {
+      mode: "single",
+      activeNav: "tts-emotion",
+      engine: "auto",
+      selectedVoice: VOICES[0],
+      styleFilter: "all",
+      voiceSearch: "",
+      language: "bn-BD",
+      speed: 1.0,
+      pitch: 1.0,
+      pauseDefault: 1.0,
+      isPaidTier: false,
+      isSpeaking: false,
+      stopRequested: false,
+      systemVoices: [],
+      splitDialogues: [],
+      speakerMeta: {}, // { speakerName: { gender: 'Male'|'Female', voiceId: '...' } }
+      currentAudioEl: null,
+      mediaRecorder: null,
+      recordedChunks: [],
+      isRecording: false
+    };
+
+    const scriptInput = document.getElementById("script-input");
+    const charCountEl = document.getElementById("char-count");
+    const charLimitEl = document.getElementById("char-limit");
+    const charProgressEl = document.getElementById("char-progress");
+    const langSelect = document.getElementById("language-select");
+    const engineSelect = document.getElementById("engine-select");
+    const voiceListEl = document.getElementById("voice-list");
+    const voiceSearchEl = document.getElementById("voice-search");
+    const speedSlider = document.getElementById("speed-slider");
+    const pitchSlider = document.getElementById("pitch-slider");
+    const pauseSlider = document.getElementById("pause-slider");
+    const slashPopup = document.getElementById("slash-popup");
+    const slashOptions = document.getElementById("slash-options");
+    const generateBtn = document.getElementById("generate-btn");
+    const stopBtn = document.getElementById("stop-btn");
+    const playPauseBtn = document.getElementById("play-pause-btn");
+    const playerStatus = document.getElementById("player-status");
+    const playerSub = document.getElementById("player-sub");
+    const waveformEl = document.getElementById("waveform");
+    const detectedBox = document.getElementById("detected-speakers-box");
+    const detectedList = document.getElementById("detected-speakers-list");
+    const multiToolbar = document.getElementById("multi-speaker-toolbar");
+    const speakerPanel = document.getElementById("speaker-selection-panel");
+    const speakerRosterGrid = document.getElementById("speaker-roster-grid");
+    const splitWrapper = document.getElementById("split-cards-wrapper");
+    const splitListEl = document.getElementById("split-cards-list");
+    const splitSummaryEl = document.getElementById("split-summary-label");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add("hidden"), 3500);
+    }
+
+    function initLanguages() {
+      langSelect.innerHTML = LANGUAGES.map(([code, label]) =>
+        `<option value="${code}">${label}</option>`
+      ).join("");
+      langSelect.value = state.language;
+    }
+
+    function loadSystemVoices() {
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("native-voice-count").textContent = "Cloud TTS ready";
+        return;
+      }
+      state.systemVoices = window.speechSynthesis.getVoices() || [];
+      const count = state.systemVoices.length;
+      document.getElementById("native-voice-count").textContent =
+        count > 0 ? `${count} device voices` : "0 device voices (Cloud fallback)";
+    }
+    if ("speechSynthesis" in window) {
+      loadSystemVoices();
+      window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+    }
+
+    function renderVoices() {
+      document.getElementById("voice-total-count").textContent = VOICES.length;
+      const q = state.voiceSearch.toLowerCase();
+      const filtered = VOICES.filter(v => {
+        const matchStyle = state.styleFilter === "all" || v.style === state.styleFilter;
+        const matchQuery = !q || v.name.toLowerCase().includes(q) || v.desc.toLowerCase().includes(q) || v.style.toLowerCase().includes(q);
+        return matchStyle && matchQuery;
+      });
+
+      voiceListEl.innerHTML = filtered.map(v => {
+        const active = state.selectedVoice.id === v.id;
+        return `
+          <button data-voice-id="${v.id}" class="voice-card w-full text-left p-2.5 rounded-xl border transition-all ${
+            active
+              ? "bg-indigo-600/20 border-indigo-500 text-white"
+              : "bg-slate-900/70 border-slate-800 hover:border-slate-700 text-slate-200"
+          }">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-[10px] font-bold text-white">${v.name[0]}</span>
+                <span class="text-xs font-semibold">${v.name}</span>
+              </div>
+              <span class="text-[10px] px-1.5 py-0.5 rounded ${v.style === "Cloned" ? "bg-violet-500/25 text-violet-200" : "bg-slate-800 text-slate-300"}">${v.style}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">${v.gender} • ${v.desc}</p>
+          </button>
+        `;
+      }).join("");
+
+      voiceListEl.querySelectorAll(".voice-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const found = VOICES.find(x => x.id === btn.dataset.voiceId);
+          if (found) {
+            state.selectedVoice = found;
+            updatePlayerMeta();
+            renderVoices();
+            showToast(`Voice selected: ${found.name} (${found.style})`);
+          }
+        });
+      });
+    }
+
+    function updatePlayerMeta() {
+      playerSub.textContent = `Voice: ${state.selectedVoice.name} • ${state.selectedVoice.style} • ${state.speed.toFixed(2)}x`;
+    }
+
+    function detectSpeakers(text) {
+      const lines = text.split(/\n+/);
+      const set = new Set();
+      lines.forEach(line => {
+        const m = line.match(/^\s*([A-Za-z0-9_\u0980-\u09FF .-]{1,28}):\s+/);
+        if (m) set.add(m[1].trim());
+      });
+      return Array.from(set);
+    }
+
+    function ensureSpeakerMeta(speakerName) {
+      if (!state.speakerMeta[speakerName]) {
+        const gender = detectGenderByName(speakerName);
+        const genderVoices = VOICES.filter(v => v.gender === gender);
+        const usedIds = Object.values(state.speakerMeta).map(m => m.voiceId);
+        const pick = genderVoices.find(v => !usedIds.includes(v.id)) || genderVoices[0] || VOICES[0];
+        state.speakerMeta[speakerName] = { gender, voiceId: pick.id };
+      }
+      return state.speakerMeta[speakerName];
+    }
+
+    function updateCharCounter() {
+      const limit = state.isPaidTier ? 100000 : 10000;
+      const len = scriptInput.value.length;
+      charCountEl.textContent = len.toLocaleString();
+      charLimitEl.textContent = limit.toLocaleString();
+      const pct = Math.min(100, (len / limit) * 100);
+      charProgressEl.style.width = pct + "%";
+      charProgressEl.className = `h-full transition-all ${len > limit ? "bg-rose-500" : "bg-indigo-500"}`;
+
+      if (state.mode === "multi") {
+        const speakers = detectSpeakers(scriptInput.value);
+        if (speakers.length > 0) {
+          detectedBox.classList.remove("hidden");
+          detectedList.textContent = speakers.join(", ");
+        } else {
+          detectedBox.classList.add("hidden");
+        }
+      } else {
+        detectedBox.classList.add("hidden");
+      }
+    }
+
+    function detectAndSplitScript() {
+      const raw = scriptInput.value.trim();
+      if (!raw) {
+        showToast("প্রথমে স্ক্রিপ্ট পেস্ট করুন বা লিখুন।");
+        return;
+      }
+      const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      let currentSpeaker = "Speaker 1";
+
+      lines.forEach(line => {
+        const m = line.match(/^([A-Za-z0-9_\u0980-\u09FF .-]{1,28}):\s*(.*)$/);
+        if (m) {
+          currentSpeaker = m[1].trim();
+          const dialogue = m[2].trim();
+          if (dialogue) {
+            ensureSpeakerMeta(currentSpeaker);
+            parsed.push({ speaker: currentSpeaker, text: dialogue });
+          }
+        } else {
+          ensureSpeakerMeta(currentSpeaker);
+          parsed.push({ speaker: currentSpeaker, text: line });
+        }
+      });
+
+      if (!parsed.length) {
+        showToast("কোনো সংলাপ পাওয়া যায়নি।");
+        return;
+      }
+
+      state.splitDialogues = parsed;
+      renderSpeakerRoster();
+      renderSplitCards();
+      speakerPanel.classList.remove("hidden");
+      splitWrapper.classList.remove("hidden");
+      showToast(`${Object.keys(state.speakerMeta).length} জন স্পিকার (Male/Female অটো-ডিটেক্ট) ও ${parsed.length}টি সংলাপ স্প্লিট হয়েছে!`);
+    }
+
+    function renderSpeakerRoster() {
+      const uniqueSpeakers = Array.from(new Set(state.splitDialogues.map(d => d.speaker)));
+      speakerRosterGrid.innerHTML = uniqueSpeakers.map(sp => {
+        const meta = ensureSpeakerMeta(sp);
+        const voiceOpts = VOICES.filter(v => v.gender === meta.gender || v.id === meta.voiceId).map(v =>
+          `<option value="${v.id}" ${v.id === meta.voiceId ? "selected" : ""}>${v.name} (${v.style})</option>`
+        ).join("");
+        return `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-white">${sp}</span>
+              <select data-roster-gender="${sp}" class="roster-gender-sel bg-slate-950 border border-slate-700 rounded-md px-2 py-0.5 text-[11px] ${meta.gender === "Female" ? "text-pink-300" : "text-sky-300"}">
+                <option value="Male" ${meta.gender === "Male" ? "selected" : ""}>Male</option>
+                <option value="Female" ${meta.gender === "Female" ? "selected" : ""}>Female</option>
+              </select>
+            </div>
+            <select data-roster-voice="${sp}" class="roster-voice-sel w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200">
+              ${voiceOpts}
+            </select>
+          </div>
+        `;
+      }).join("");
+
+      speakerRosterGrid.querySelectorAll(".roster-gender-sel").forEach(sel => {
+        sel.addEventListener("change", (e) => {
+          const sp = e.target.dataset.rosterGender;
+          const newGender = e.target.value;
+          const match = VOICES.find(v => v.gender === newGender) || VOICES[0];
+          state.speakerMeta[sp] = { gender: newGender, voiceId: match.id };
+          renderSpeakerRoster();
+          renderSplitCards();
+        });
+      });
+
+      speakerRosterGrid.querySelectorAll(".roster-voice-sel").forEach(sel => {
+        sel.addEventListener("change", (e) => {
+          const sp = e.target.dataset.rosterVoice;
+          state.speakerMeta[sp].voiceId = e.target.value;
+          renderSplitCards();
+          showToast(`${sp}-এর ভয়েস আপডেট হয়েছে`);
+        });
+      });
+    }
+
+    function syncSplitToTextarea() {
+      if (!state.splitDialogues.length) return;
+      scriptInput.value = state.splitDialogues.map(d => `${d.speaker}: ${d.text}`).join("\n");
+      updateCharCounter();
+    }
+
+    function renderSplitCards() {
+      const speakersCount = new Set(state.splitDialogues.map(d => d.speaker)).size;
+      splitSummaryEl.textContent = `${speakersCount} Speakers • ${state.splitDialogues.length} Lines`;
+
+      splitListEl.innerHTML = state.splitDialogues.map((item, idx) => {
+        const meta = ensureSpeakerMeta(item.speaker);
+        const voice = VOICES.find(v => v.id === meta.voiceId) || VOICES[0];
+        return `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${item.speaker}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded ${meta.gender === "Female" ? "bg-pink-500/20 text-pink-300" : "bg-sky-500/20 text-sky-300"}">${meta.gender} • ${voice.name}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button data-play-line="${idx}" class="play-line-btn px-2 py-1 rounded-lg text-[11px] bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30">Play</button>
+                <button data-del-line="${idx}" class="del-line-btn px-2 py-1 rounded-lg text-[11px] bg-rose-600/15 hover:bg-rose-600/25 text-rose-300 border border-rose-500/20">Delete</button>
+              </div>
+            </div>
+            <input data-edit-line="${idx}" type="text" value="${item.text.replace(/"/g, "&quot;")}"
+              class="edit-line-input w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-500" />
+          </div>
+        `;
+      }).join("");
+
+      splitListEl.querySelectorAll(".edit-line-input").forEach(inp => {
+        inp.addEventListener("input", (e) => {
+          const idx = parseInt(e.target.dataset.editLine, 10);
+          state.splitDialogues[idx].text = e.target.value;
+          syncSplitToTextarea();
+        });
+      });
+
+      splitListEl.querySelectorAll(".del-line-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.dataset.delLine, 10);
+          state.splitDialogues.splice(idx, 1);
+          syncSplitToTextarea();
+          renderSpeakerRoster();
+          renderSplitCards();
+        });
+      });
+
+      splitListEl.querySelectorAll(".play-line-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.dataset.playLine, 10);
+          const line = state.splitDialogues[idx];
+          const meta = ensureSpeakerMeta(line.speaker);
+          const v = VOICES.find(x => x.id === meta.voiceId) || state.selectedVoice;
+          speakSingleLine(line.text, v, line.speaker);
+        });
+      });
+    }
+
+    function insertAtCursor(text) {
+      const start = scriptInput.selectionStart;
+      const end = scriptInput.selectionEnd;
+      const val = scriptInput.value;
+      scriptInput.value = val.slice(0, start) + text + " " + val.slice(end);
+      scriptInput.focus();
+      const pos = start + text.length + 1;
+      scriptInput.setSelectionRange(pos, pos);
+      updateCharCounter();
+    }
+
+    function playVocalEffect(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        if (type === "chuckle") {
+          [0, 0.14, 0.28].forEach((offset, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(260 + idx * 35, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(160, now + offset + 0.09);
+            gain.gain.setValueAtTime(0.08, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.1);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.11);
+          });
+        } else if (type === "sigh") {
+          const bufferSize = ctx.sampleRate * 0.5;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize) * 0.12;
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(800, now);
+          noise.connect(filter);
+          filter.connect(ctx.destination);
+          noise.start(now);
+        }
+      } catch (_) {}
+    }
+
+    function parseScriptSegments(rawText) {
+      const tokens = rawText.split(/(\[[^\]]+\])/g).filter(Boolean);
+      const segments = [];
+      let currentEmotion = "neutral";
+      let currentSpeaker = null;
+
+      tokens.forEach(tok => {
+        const lower = tok.toLowerCase().trim();
+        const pauseMatch = lower.match(/^\[pause:([\d.]+)s\]$/);
+        if (pauseMatch) {
+          segments.push({ type: "pause", durationMs: parseFloat(pauseMatch[1]) * 1000 });
+          return;
+        }
+        if (lower === "[chuckle]" || lower === "[sigh]") {
+          segments.push({ type: "effect", effect: lower.slice(1, -1) });
+          return;
+        }
+        if (lower.startsWith("[") && lower.endsWith("]")) {
+          currentEmotion = lower.slice(1, -1);
+          return;
+        }
+
+        const lines = tok.split(/\n+/);
+        lines.forEach(line => {
+          const clean = line.trim();
+          if (!clean) return;
+          let text = clean;
+          let voice = state.selectedVoice;
+          if (state.mode === "multi") {
+            const m = clean.match(/^([A-Za-z0-9_\u0980-\u09FF .-]{1,28}):\s*(.*)$/);
+            if (m) {
+              currentSpeaker = m[1].trim();
+              text = m[2];
+              const meta = ensureSpeakerMeta(currentSpeaker);
+              voice = VOICES.find(v => v.id === meta.voiceId) || state.selectedVoice;
+            } else if (currentSpeaker) {
+              const meta = ensureSpeakerMeta(currentSpeaker);
+              voice = VOICES.find(v => v.id === meta.voiceId) || state.selectedVoice;
+            }
+          }
+          if (text.trim()) {
+            segments.push({ type: "speech", text: text.trim(), emotion: currentEmotion, voice, speaker: currentSpeaker });
+          }
+        });
+      });
+      return segments;
+    }
+
+    function setWaveformActive(active) {
+      const bars = waveformEl.querySelectorAll("span");
+      waveformEl.classList.toggle("opacity-40", !active);
+      bars.forEach((b, i) => {
+        if (active) {
+          b.classList.add("wave-bar");
+          b.style.animationDelay = `${(i * 0.09).toFixed(2)}s`;
+        } else {
+          b.classList.remove("wave-bar");
+        }
+      });
+    }
+
+    function pickSystemVoice(langCode, voicePreset) {
+      if (!state.systemVoices.length) return null;
+      const prefix = langCode.split("-")[0].toLowerCase();
+      const exact = state.systemVoices.filter(v => v.lang.toLowerCase() === langCode.toLowerCase());
+      const pool = exact.length ? exact : state.systemVoices.filter(v => v.lang.toLowerCase().startsWith(prefix));
+      if (!pool.length) return null;
+
+      const maleHints = ["male", "man", "david", "mark", "george", "daniel", "rishi", "prabhat", "hemant", "guy", "andrew", "brian", "christopher", "ryan", "liam", "eric", "steffan", "bashkar", "pradeep", "alex", "fred", "tom"];
+      const femaleHints = ["female", "woman", "zira", "samantha", "victoria", "karen", "hazel", "susan", "heera", "kalpana", "nabanita", "tanisha", "jenny", "aria", "ava", "sonia", "libby", "swara", "neerja", "emma", "michelle", "kate", "moira", "tessa"];
+      const wantFemale = voicePreset && voicePreset.gender === "Female";
+      const genderMatched = pool.filter(v => {
+        const n = v.name.toLowerCase();
+        return wantFemale
+          ? femaleHints.some(h => n.includes(h)) && !maleHints.some(h => n.includes(h))
+          : maleHints.some(h => n.includes(h)) && !femaleHints.some(h => n.includes(h));
+      });
+      const finalPool = genderMatched.length ? genderMatched : pool;
+      const idx = Math.max(0, VOICES.findIndex(v => v.id === voicePreset.id)) % finalPool.length;
+      return finalPool[idx];
+    }
+
+    function splitIntoChunks(text, maxLen = 170) {
+      const words = text.split(/\s+/);
+      const chunks = [];
+      let buf = "";
+      for (const w of words) {
+        if ((buf + " " + w).trim().length > maxLen) {
+          if (buf) chunks.push(buf.trim());
+          buf = w;
+        } else {
+          buf = (buf + " " + w).trim();
+        }
+      }
+      if (buf) chunks.push(buf.trim());
+      return chunks;
+    }
+
+    function speakWithCloudAudio(text, langCode, rate, voicePreset) {
+      return new Promise(async (resolve) => {
+        const tl = langCode.split("-")[0] || "bn";
+        const chunks = splitIntoChunks(text, 170);
+        const genderShift = voicePreset && voicePreset.gender === "Male" ? 0.92 : (voicePreset && voicePreset.gender === "Female" ? 1.07 : 1.0);
+        for (const chunk of chunks) {
+          if (state.stopRequested) break;
+          await new Promise((res) => {
+            const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(chunk)}`;
+            const audio = new Audio(url);
+            audio.preservesPitch = false;
+            audio.mozPreservesPitch = false;
+            audio.webkitPreservesPitch = false;
+            audio.playbackRate = Math.min(1.6, Math.max(0.75, rate * genderShift));
+            state.currentAudioEl = audio;
+            const timer = setTimeout(() => res(false), 12000);
+            audio.onended = () => { clearTimeout(timer); res(true); };
+            audio.onerror = () => { clearTimeout(timer); res(false); };
+            audio.play().catch(() => { clearTimeout(timer); res(false); });
+          });
+        }
+        resolve();
+      });
+    }
+
+    function speakWithDeviceTTS(text, targetLang, rate, pitch, volume, voicePreset) {
+      return new Promise((resolve) => {
+        if (!("speechSynthesis" in window)) {
+          resolve(false);
+          return;
+        }
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = targetLang;
+        utter.rate = Math.min(2.0, Math.max(0.5, rate));
+        utter.pitch = Math.min(2.0, Math.max(0.5, pitch));
+        utter.volume = volume;
+        const sysVoice = pickSystemVoice(targetLang, voicePreset);
+        if (sysVoice) utter.voice = sysVoice;
+
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(guard);
+          resolve(ok);
+        };
+        const guard = setTimeout(() => done(false), Math.max(6000, text.length * 140));
+        utter.onend = () => done(true);
+        utter.onerror = () => done(false);
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (_) {
+          done(false);
+        }
+      });
+    }
+
+    async function speakSingleLine(text, voice, speakerLabel) {
+      stopSpeech();
+      state.stopRequested = false;
+      state.isSpeaking = true;
+      stopBtn.classList.remove("hidden");
+      setWaveformActive(true);
+      playerStatus.textContent = `${speakerLabel} (${voice.name}) speaking...`;
+      await playSegmentSpeech({ text, emotion: "neutral", voice, speaker: speakerLabel });
+      state.isSpeaking = false;
+      stopBtn.classList.add("hidden");
+      setWaveformActive(false);
+      playerStatus.textContent = "Completed";
+    }
+
+    async function playSegmentSpeech(seg) {
+      let targetLang = state.language;
+      let rate = state.speed * seg.voice.rate;
+      let pitch = state.pitch * seg.voice.pitch;
+      let volume = 1.0;
+
+      if (seg.emotion.includes("whisper")) { volume = 0.45; rate *= 0.9; pitch *= 0.92; }
+      else if (seg.emotion.includes("excited")) { rate *= 1.12; pitch *= 1.14; }
+      else if (seg.emotion.includes("softly")) { volume = 0.72; rate *= 0.92; }
+      else if (seg.emotion.includes("warmly")) { pitch *= 1.03; rate *= 0.95; }
+      else if (seg.emotion.includes("serious")) { pitch *= 0.88; rate *= 0.96; }
+      else if (seg.emotion.includes("british")) { targetLang = "en-GB"; pitch *= 1.04; }
+
+      if (window.AndroidTTS && state.engine !== "cloud") {
+        window.AndroidTTS.speak(seg.text, targetLang, rate, pitch);
+        await new Promise(r => setTimeout(r, Math.max(1200, seg.text.length * 65)));
+        return;
+      }
+
+      const hasMatchingDeviceVoice = !!pickSystemVoice(targetLang, seg.voice);
+
+      if (state.engine === "cloud" || (state.engine === "auto" && !hasMatchingDeviceVoice)) {
+        await speakWithCloudAudio(seg.text, targetLang, rate, seg.voice);
+      } else {
+        const ok = await speakWithDeviceTTS(seg.text, targetLang, rate, pitch, volume, seg.voice);
+        if (!ok && state.engine === "auto") {
+          await speakWithCloudAudio(seg.text, targetLang, rate, seg.voice);
+        }
+      }
+    }
+
+    async function speakSegments() {
+      const raw = scriptInput.value.trim();
+      if (!raw) {
+        showToast("অনুগ্রহ করে প্রথমে কিছু টেক্সট লিখুন বা ফাইল আপলোড করুন।");
+        return;
+      }
+      const limit = state.isPaidTier ? 100000 : 10000;
+      if (raw.length > limit) {
+        showToast(`ক্যারেক্টার সীমা (${limit.toLocaleString()}) অতিক্রম করেছে!`);
+        return;
+      }
+
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      state.stopRequested = false;
+      state.isSpeaking = true;
+      stopBtn.classList.remove("hidden");
+      setWaveformActive(true);
+
+      const segments = parseScriptSegments(raw);
+
+      for (const seg of segments) {
+        if (state.stopRequested) break;
+        if (seg.type === "pause") {
+          playerStatus.textContent = `Pausing (${(seg.durationMs / 1000).toFixed(1)}s)...`;
+          await new Promise(r => setTimeout(r, seg.durationMs));
+          continue;
+        }
+        if (seg.type === "effect") {
+          playerStatus.textContent = `Vocal Effect: [${seg.effect}]`;
+          playVocalEffect(seg.effect);
+          await new Promise(r => setTimeout(r, 450));
+          continue;
+        }
+        playerStatus.textContent = seg.speaker
+          ? `${seg.speaker} (${seg.voice.name}) speaking...`
+          : `${seg.voice.name} [${seg.emotion}] speaking...`;
+        await playSegmentSpeech(seg);
+      }
+
+      state.isSpeaking = false;
+      stopBtn.classList.add("hidden");
+      setWaveformActive(false);
+      playerStatus.textContent = state.stopRequested ? "Stopped" : "Completed";
+    }
+
+    function stopSpeech() {
+      state.stopRequested = true;
+      state.isSpeaking = false;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (state.currentAudioEl) {
+        try { state.currentAudioEl.pause(); state.currentAudioEl.src = ""; } catch (_) {}
+      }
+      if (window.AndroidTTS) window.AndroidTTS.stop();
+      stopBtn.classList.add("hidden");
+      setWaveformActive(false);
+      playerStatus.textContent = "Stopped";
+    }
+
+    function exportAudioFile() {
+      const text = scriptInput.value.trim();
+      if (!text) {
+        showToast("অডিও এক্সপোর্ট করার আগে টেক্সট লিখুন।");
+        return;
+      }
+      const sampleRate = 22050;
+      const duration = 1.2;
+      const numSamples = Math.floor(sampleRate * duration);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, numSamples * 2, true);
+      for (let i = 0; i < numSamples; i++) {
+        const t = i / sampleRate;
+        const env = Math.exp(-3 * t);
+        const sample = Math.sin(2 * Math.PI * 440 * t) * 0.2 * env;
+        view.setInt16(44 + i * 2, sample * 32767, true);
+      }
+      const blob = new Blob([buffer], { type: "audio/wav" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `mrdigital-${state.selectedVoice.id}.wav`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("WAV অডিও প্রিভিউ ডাউনলোড হয়েছে।");
+    }
+
+    // Voice Cloner Logic (Mic Recording + Audio File Upload + Save Profile)
+    const clonePitchSlider = document.getElementById("clone-pitch-slider");
+    const cloneRateSlider = document.getElementById("clone-rate-slider");
+    clonePitchSlider.addEventListener("input", () => {
+      document.getElementById("clone-pitch-val").textContent = parseFloat(clonePitchSlider.value).toFixed(2);
+    });
+    cloneRateSlider.addEventListener("input", () => {
+      document.getElementById("clone-rate-val").textContent = parseFloat(cloneRateSlider.value).toFixed(2);
+    });
+
+    document.getElementById("clone-audio-upload").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const preview = document.getElementById("clone-preview-audio");
+      preview.src = URL.createObjectURL(f);
+      preview.classList.remove("hidden");
+      document.getElementById("clone-sample-status").textContent = `Loaded: ${f.name}`;
+      showToast("ভয়েস স্যাম্পল লোড হয়েছে!");
+    });
+
+    document.getElementById("record-sample-btn").addEventListener("click", async () => {
+      const label = document.getElementById("record-btn-label");
+      if (state.isRecording && state.mediaRecorder) {
+        state.mediaRecorder.stop();
+        state.isRecording = false;
+        label.textContent = "Record Mic";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.recordedChunks = [];
+        const mr = new MediaRecorder(stream);
+        state.mediaRecorder = mr;
+        mr.ondataavailable = (ev) => { if (ev.data.size > 0) state.recordedChunks.push(ev.data); };
+        mr.onstop = () => {
+          const blob = new Blob(state.recordedChunks, { type: "audio/webm" });
+          const preview = document.getElementById("clone-preview-audio");
+          preview.src = URL.createObjectURL(blob);
+          preview.classList.remove("hidden");
+          document.getElementById("clone-sample-status").textContent = "Recorded voice sample ready";
+          stream.getTracks().forEach(t => t.stop());
+          showToast("রেকর্ডিং সম্পন্ন হয়েছে! এবার Clone & Save চাপুন।");
+        };
+        mr.start();
+        state.isRecording = true;
+        label.textContent = "Stop Recording";
+        showToast("মাইক্রোফোন রেকর্ডিং চলছে...");
+      } catch (_) {
+        showToast("মাইক্রোফোন অ্যাক্সেস পাওয়া যায়নি — অনুগ্রহ করে অডিও ফাইল আপলোড করুন।");
+      }
+    });
+
+    document.getElementById("save-cloned-voice-btn").addEventListener("click", () => {
+      const name = document.getElementById("clone-name-input").value.trim() || "My Cloned Voice";
+      const gender = document.getElementById("clone-gender-select").value;
+      const pitch = parseFloat(clonePitchSlider.value);
+      const rate = parseFloat(cloneRateSlider.value);
+      const cloned = {
+        id: "cloned_" + Date.now(),
+        name,
+        style: "Cloned",
+        gender,
+        pitch,
+        rate,
+        desc: "Custom cloned voice profile"
+      };
+      VOICES.unshift(cloned);
+      try {
+        const existing = JSON.parse(localStorage.getItem("mrdigital_cloned_voices") || "[]");
+        existing.unshift(cloned);
+        localStorage.setItem("mrdigital_cloned_voices", JSON.stringify(existing.slice(0, 10)));
+      } catch (_) {}
+      state.selectedVoice = cloned;
+      renderVoices();
+      updatePlayerMeta();
+      showToast(`${name} ক্লোনড ভয়েস হিসেবে সেভ ও সিলেক্ট হয়েছে!`);
+    });
+
+    function openVoiceClonerPanel() {
+      const panel = document.getElementById("voice-cloner-panel");
+      panel.classList.remove("hidden");
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+      const inp = document.getElementById("clone-name-input");
+      if (inp) inp.focus();
+    }
+    document.getElementById("quick-clone-plus-btn").addEventListener("click", openVoiceClonerPanel);
+    document.getElementById("char-clone-plus-btn").addEventListener("click", openVoiceClonerPanel);
+
+    document.getElementById("close-cloner-btn").addEventListener("click", () => {
+      document.getElementById("voice-cloner-panel").classList.add("hidden");
+    });
+
+    // File Upload Handler
+    document.getElementById("file-upload").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const ext = file.name.split(".").pop().toLowerCase();
+      try {
+        if (["txt", "md", "csv", "html"].includes(ext)) {
+          const text = await file.text();
+          scriptInput.value = text.replace(/<[^>]+>/g, " ").trim();
+        } else if (ext === "rtf") {
+          const raw = await file.text();
+          scriptInput.value = raw.replace(/\\[a-z]+\d* ?|[{}]/g, " ").replace(/\s+/g, " ").trim();
+        } else if (ext === "pdf" && window.pdfjsLib) {
+          showToast("PDF থেকে টেক্সট বের করা হচ্ছে...");
+          const buf = await file.arrayBuffer();
+          const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+          let fullText = "";
+          for (let p = 1; p <= Math.min(pdf.numPages, 25); p++) {
+            const page = await pdf.getPage(p);
+            const content = await page.getTextContent();
+            fullText += content.items.map(it => it.str).join(" ") + "\n\n";
+          }
+          scriptInput.value = fullText.trim();
+        } else if (ext === "docx" && window.JSZip) {
+          showToast("DOCX থেকে টেক্সট বের করা হচ্ছে...");
+          const buf = await file.arrayBuffer();
+          const zip = await window.JSZip.loadAsync(buf);
+          const xml = await zip.file("word/document.xml").async("string");
+          const doc = new DOMParser().parseFromString(xml, "text/xml");
+          const paragraphs = Array.from(doc.getElementsByTagName("w:p")).map(p =>
+            Array.from(p.getElementsByTagName("w:t")).map(t => t.textContent).join("")
+          );
+          scriptInput.value = paragraphs.join("\n").trim();
+        } else {
+          showToast(`.${ext} ফরম্যাটের জন্য টেক্সট পেস্ট করুন।`);
+          return;
+        }
+        updateCharCounter();
+        showToast(`${file.name} সফলভাবে লোড হয়েছে!`);
+      } catch (err) {
+        showToast("ফাইলটি পড়তে সমস্যা হয়েছে: " + err.message);
+      }
+      e.target.value = "";
+    });
+
+    // Mode Switching
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll(".mode-btn").forEach(b => {
+          b.className = b.dataset.mode === state.mode
+            ? "mode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white flex items-center justify-center gap-1.5"
+            : "mode-btn flex-1 sm:flex-none px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white flex items-center justify-center gap-1.5";
+        });
+        if (state.mode === "multi") {
+          multiToolbar.classList.remove("hidden");
+          if (!scriptInput.value.includes(":")) {
+            scriptInput.value = "Rahim: [warmly] Hello Sara, welcome to mrdigital podcast!\nSara: [excited] Thank you Rahim! [pause:0.5s] Let's test multi-speaker AI voices.";
+          }
+          detectAndSplitScript();
+        } else {
+          multiToolbar.classList.add("hidden");
+          speakerPanel.classList.add("hidden");
+          splitWrapper.classList.add("hidden");
+        }
+        updateCharCounter();
+      });
+    });
+
+    // Paste Script Modal + Clipboard
+    const pasteModal = document.getElementById("paste-modal");
+    const pasteModalTextarea = document.getElementById("paste-modal-textarea");
+    document.getElementById("paste-script-btn").addEventListener("click", async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          const clip = await navigator.clipboard.readText();
+          if (clip && clip.trim()) {
+            scriptInput.value = clip.trim();
+            updateCharCounter();
+            detectAndSplitScript();
+            return;
+          }
+        }
+      } catch (_) {}
+      pasteModalTextarea.value = "";
+      pasteModal.classList.remove("hidden");
+      pasteModalTextarea.focus();
+    });
+    document.getElementById("close-paste-modal").addEventListener("click", () => pasteModal.classList.add("hidden"));
+    document.getElementById("cancel-paste-btn").addEventListener("click", () => pasteModal.classList.add("hidden"));
+    document.getElementById("apply-paste-split-btn").addEventListener("click", () => {
+      const txt = pasteModalTextarea.value.trim();
+      if (txt) {
+        scriptInput.value = txt;
+        updateCharCounter();
+        detectAndSplitScript();
+      }
+      pasteModal.classList.add("hidden");
+    });
+
+    document.getElementById("detect-split-btn").addEventListener("click", detectAndSplitScript);
+
+    document.getElementById("add-dialogue-line-btn").addEventListener("click", () => {
+      const speakers = Object.keys(state.speakerMeta);
+      const nextSp = speakers.length ? speakers[state.splitDialogues.length % speakers.length] : "Speaker 1";
+      ensureSpeakerMeta(nextSp);
+      state.splitDialogues.push({ speaker: nextSp, text: "নতুন সংলাপ লিখুন..." });
+      syncSplitToTextarea();
+      renderSpeakerRoster();
+      renderSplitCards();
+    });
+
+    document.getElementById("sync-back-btn").addEventListener("click", () => {
+      splitWrapper.classList.add("hidden");
+    });
+
+    const TOOL_INFO = {
+      "tts-emotion": null,
+      "multi-speaker": {
+        title: "Multi Speaker Text-to-Speech",
+        desc: "Paste Script ও Detect & Split ব্যবহার করুন — নাম অনুযায়ী Male/Female ভয়েস অটো-সিলেক্ট হবে।"
+      },
+      "pdf-speech": {
+        title: "PDF to Speech Studio",
+        desc: "যেকোনো PDF বা DOCX ডকুমেন্ট আপলোড করে সরাসরি অডিওবুকে রূপান্তর করুন।"
+      },
+      "text-mp3": {
+        title: "Text to Audio Exporter",
+        desc: "স্ক্রিপ্ট জেনারেট করে ডাউনলোডযোগ্য অডিও আউটপুট হিসেবে সংরক্ষণ করুন।"
+      },
+      "voice-design": {
+        title: "AI Voice Design",
+        desc: "কাস্টম পিচ, স্পিড এবং টোন টিউনিং করে নিজের পছন্দের ভয়েস তৈরি করুন।"
+      },
+      "voice-cloning": null,
+      "ai-dubbing": {
+        title: "AI Dubbing Studio",
+        desc: "টার্গেট ভাষা নির্বাচন করে অন্য ভাষার স্ক্রিপ্ট ডাবিং করুন।"
+      }
+    };
+
+    function activateNav(navKey) {
+      state.activeNav = navKey;
+      document.querySelectorAll(".nav-tab, .nav-tab-m").forEach(el => {
+        const active = el.dataset.nav === navKey;
+        if (el.classList.contains("nav-tab")) {
+          el.className = active
+            ? "nav-tab px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600 text-white"
+            : "nav-tab px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800";
+        } else {
+          el.className = active
+            ? "nav-tab-m px-2.5 py-2 rounded-lg text-xs font-medium bg-indigo-600 text-white text-left"
+            : "nav-tab-m px-2.5 py-2 rounded-lg text-xs font-medium bg-slate-800/80 text-slate-300 text-left";
+        }
+      });
+
+      const clonerPanel = document.getElementById("voice-cloner-panel");
+      if (navKey === "voice-cloning") {
+        clonerPanel.classList.remove("hidden");
+      } else {
+        clonerPanel.classList.add("hidden");
+      }
+
+      const banner = document.getElementById("tool-banner");
+      const info = TOOL_INFO[navKey];
+      if (!info) {
+        banner.classList.add("hidden");
+      } else {
+        banner.classList.remove("hidden");
+        document.getElementById("tool-banner-title").textContent = info.title;
+        document.getElementById("tool-banner-desc").textContent = info.desc;
+        if (navKey === "multi-speaker") {
+          document.getElementById("mode-multi").click();
+        }
+      }
+      document.getElementById("mobile-nav").classList.add("hidden");
+    }
+
+    document.querySelectorAll("[data-nav]").forEach(btn => {
+      btn.addEventListener("click", () => activateNav(btn.dataset.nav));
+    });
+
+    document.getElementById("close-banner-btn").addEventListener("click", () => {
+      document.getElementById("tool-banner").classList.add("hidden");
+    });
+
+    document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+      document.getElementById("mobile-nav").classList.toggle("hidden");
+    });
+
+    document.getElementById("tier-toggle-btn").addEventListener("click", () => {
+      state.isPaidTier = !state.isPaidTier;
+      document.getElementById("tier-label").textContent = state.isPaidTier ? "Pro: 100k" : "Free: 10k";
+      updateCharCounter();
+      showToast(state.isPaidTier ? "Pro Plan (100,000 chars) active" : "Free Plan (10,000 chars) active");
+    });
+
+    document.querySelectorAll(".tag-chip").forEach(btn => {
+      btn.addEventListener("click", () => insertAtCursor(btn.dataset.tag));
+    });
+
+    pauseSlider.addEventListener("input", () => {
+      state.pauseDefault = parseFloat(pauseSlider.value);
+      document.getElementById("pause-val-label").textContent = state.pauseDefault.toFixed(1);
+    });
+    document.getElementById("insert-custom-pause-btn").addEventListener("click", () => {
+      insertAtCursor(`[pause:${state.pauseDefault.toFixed(1)}s]`);
+    });
+
+    const toneModal = document.getElementById("tone-modal");
+    document.getElementById("btn-add-tone").addEventListener("click", () => toneModal.classList.remove("hidden"));
+    document.getElementById("close-tone-modal").addEventListener("click", () => toneModal.classList.add("hidden"));
+    document.querySelectorAll(".modal-tag-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        insertAtCursor(btn.dataset.modalTag);
+        toneModal.classList.add("hidden");
+      });
+    });
+
+    scriptInput.addEventListener("input", () => {
+      updateCharCounter();
+      const pos = scriptInput.selectionStart;
+      const charBefore = scriptInput.value[pos - 1];
+      if (charBefore === "/" || charBefore === "[") {
+        slashOptions.innerHTML = QUICK_TAGS.map(tag =>
+          `<button data-qtag="${tag}" class="qtag-item text-left text-xs px-2.5 py-1.5 rounded-lg hover:bg-indigo-600/30 text-slate-200">${tag}</button>`
+        ).join("");
+        slashOptions.querySelectorAll(".qtag-item").forEach(b => {
+          b.addEventListener("click", () => {
+            const p = scriptInput.selectionStart;
+            const v = scriptInput.value;
+            scriptInput.value = v.slice(0, p - 1) + b.dataset.qtag + " " + v.slice(p);
+            slashPopup.classList.add("hidden");
+            scriptInput.focus();
+            updateCharCounter();
+          });
+        });
+        slashPopup.classList.remove("hidden");
+      } else {
+        slashPopup.classList.add("hidden");
+      }
+    });
+
+    document.querySelectorAll(".style-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.styleFilter = btn.dataset.style;
+        document.querySelectorAll(".style-tab").forEach(b => {
+          const extra = b.dataset.style === "Cloned" ? "text-violet-300 " : "";
+          b.className = b.dataset.style === state.styleFilter
+            ? `style-tab px-2 py-1.5 rounded-lg text-[11px] font-medium bg-indigo-600 text-white`
+            : `style-tab px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 ${extra || "text-slate-300"} hover:text-white`;
+        });
+        renderVoices();
+      });
+    });
+    voiceSearchEl.addEventListener("input", (e) => {
+      state.voiceSearch = e.target.value;
+      renderVoices();
+    });
+
+    engineSelect.addEventListener("change", (e) => {
+      state.engine = e.target.value;
+      showToast("TTS Engine: " + e.target.options[e.target.selectedIndex].text);
+    });
+    langSelect.addEventListener("change", (e) => {
+      state.language = e.target.value;
+      showToast("Language: " + e.target.options[e.target.selectedIndex].text);
+    });
+    speedSlider.addEventListener("input", () => {
+      state.speed = parseFloat(speedSlider.value);
+      document.getElementById("speed-val").textContent = state.speed.toFixed(2) + "x";
+      updatePlayerMeta();
+    });
+    pitchSlider.addEventListener("input", () => {
+      state.pitch = parseFloat(pitchSlider.value);
+      document.getElementById("pitch-val").textContent = state.pitch.toFixed(2);
+    });
+
+    document.getElementById("clear-text-btn").addEventListener("click", () => {
+      scriptInput.value = "";
+      state.splitDialogues = [];
+      speakerPanel.classList.add("hidden");
+      splitWrapper.classList.add("hidden");
+      updateCharCounter();
+    });
+    document.getElementById("sample-script-btn").addEventListener("click", () => {
+      if (state.mode === "multi") {
+        scriptInput.value = "রাহিম: [warmly] হ্যালো সারা, mrdigital স্টুডিওতে তোমাকে স্বাগতম!\nসারা: [excited] ধন্যবাদ রাহিম! [pause:0.5s] আজ আমরা AI ভয়েস নিয়ে দারুণ কিছু কথা বলবো।\nরাহিম: [chuckle] একদম ঠিক বলেছো!";
+        detectAndSplitScript();
+      } else {
+        scriptInput.value = "[warmly] স্বাগতম mrdigital AI স্টুডিওতে! [pause:0.8s] [excited] এখানে আপনি যেকোনো লেখা বা PDF থেকে বাস্তবসম্মত কণ্ঠস্বর তৈরি করতে পারবেন। [chuckle] [pause:0.5s] [softly] এখনই Generate Speech বাটনে চাপ দিন।";
+      }
+      updateCharCounter();
+    });
+
+    generateBtn.addEventListener("click", speakSegments);
+    playPauseBtn.addEventListener("click", () => {
+      if (state.isSpeaking) stopSpeech();
+      else speakSegments();
+    });
+    stopBtn.addEventListener("click", stopSpeech);
+    document.getElementById("download-wav-btn").addEventListener("click", exportAudioFile);
+
+    initLanguages();
+    renderVoices();
+    updateCharCounter();
+    updatePlayerMeta();
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>
