@@ -2,10 +2,188 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="refresh" content="0; url=mrdigital_tts_studio.html">
-<title>mrdigital — Free AI Text-to-Speech Studio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posha Pakhi — পোষা পাখি, খাবার ও সরঞ্জাম</title>
+<meta name="description" content="Posha Pakhi — সান কনুরসহ পোষা পাখি, পাখির খাবার ও সরঞ্জাম। ঝিনাইদহ থেকে সারাদেশে ডেলিভারি। অর্ডার: 01711-905845">
+<meta property="og:title" content="Posha Pakhi">
+<meta property="og:description" content="পোষা পাখি, খাবার ও সরঞ্জাম — অর্ডার করুন WhatsApp এ">
+<meta property="og:image" content="hero.webp">
+<style>
+:root{--bg:#0b1512;--card:#12211b;--card2:#16281f;--line:#234034;--txt:#f4f7f2;--mut:#a9bdb0;--yel:#ffb300;--org:#ff7a00;--grn:#35c759;--mag:#e91e63}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,'Hind Siliguri','Noto Sans Bengali',sans-serif}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:50;background:rgba(11,21,18,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:auto;display:flex;align-items:center;gap:14px;padding:12px 16px}
+.logo{font-size:24px;font-weight:800;background:linear-gradient(90deg,var(--yel),var(--org),var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+nav{display:flex;gap:16px;margin-left:auto;font-size:15px}
+nav a{color:var(--mut)}nav a:hover{color:var(--yel)}
+.call{background:linear-gradient(90deg,var(--org),var(--mag));padding:9px 14px;border-radius:99px;font-weight:700;font-size:14px;white-space:nowrap}
+.cartbtn{position:relative;background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:9px 14px;border-radius:99px;cursor:pointer;font-size:15px}
+.cartbtn b{position:absolute;top:-7px;right:-7px;background:var(--mag);border-radius:99px;padding:1px 7px;font-size:12px}
+.hero{max-width:1180px;margin:auto;padding:28px 16px;display:grid;grid-template-columns:1.05fr .95fr;gap:26px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.15}
+.hero h1 span{background:linear-gradient(90deg,var(--yel),var(--org));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin:14px 0 20px;font-size:17px;line-height:1.6}
+.btn{display:inline-block;padding:13px 22px;border-radius:12px;font-weight:700;border:0;cursor:pointer;font-size:16px}
+.btn-org{background:linear-gradient(90deg,var(--yel),var(--org));color:#1a1000}
+.btn-grn{background:#25d366;color:#06280f}
+.hero img{width:100%;border-radius:20px;border:1px solid var(--line)}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:13px;color:var(--mut)}
+section{max-width:1180px;margin:auto;padding:26px 16px}
+h2{font-size:28px;margin-bottom:6px}
+.sub{color:var(--mut);margin-bottom:18px}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:18px}
+.chip{background:var(--card);border:1px solid var(--line);color:var(--mut);padding:8px 16px;border-radius:99px;cursor:pointer;font-size:15px}
+.chip.on{background:linear-gradient(90deg,var(--yel),var(--org));color:#1a1000;font-weight:700;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.thumb{height:150px;display:flex;align-items:center;justify-content:center;font-size:74px}
+.prod .in{padding:14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.cat{font-size:12px;color:var(--grn);font-weight:700;letter-spacing:.4px}
+.prod h3{font-size:17px;line-height:1.35}
+.prod p{color:var(--mut);font-size:13.5px;line-height:1.5;flex:1}
+.price{font-size:20px;font-weight:800;color:var(--yel)}
+.price s{color:var(--mut);font-size:14px;font-weight:400}
+.add{background:linear-gradient(90deg,var(--org),var(--mag));color:#fff;border:0;padding:11px;border-radius:11px;font-weight:700;cursor:pointer;font-size:15px}
+.add:active{transform:scale(.98)}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.feat div{font-size:32px;margin-bottom:8px}
+.feat p{color:var(--mut);font-size:14px;line-height:1.55;margin-top:5px}
+footer{border-top:1px solid var(--line);margin-top:30px}
+.foot{max-width:1180px;margin:auto;padding:26px 16px;color:var(--mut);line-height:1.9;font-size:15px}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:90}
+.drawer.open{display:block}
+.panel{position:absolute;right:0;top:0;height:100%;width:min(420px,94vw);background:var(--card);padding:18px;overflow:auto}
+.panel h3{font-size:21px;margin-bottom:14px}
+.item{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:11px 0}
+.item .n{flex:1;font-size:14.5px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:27px;height:27px;border-radius:8px;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;font-size:16px}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:12px;margin:6px 0;font-size:15px;font-family:inherit}
+.total{display:flex;justify-content:space-between;font-size:18px;font-weight:800;margin:14px 0}
+.wfull{width:100%;margin-top:8px;text-align:center}
+.close{float:right;background:none;border:0;color:var(--mut);font-size:24px;cursor:pointer}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--grn);color:#06280f;font-weight:700;padding:11px 20px;border-radius:99px;display:none;z-index:99}
+@media(max-width:760px){nav{display:none}.hero{grid-template-columns:1fr;padding-top:18px}.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}.thumb{height:110px;font-size:56px}.call{display:none}}
+</style>
 </head>
 <body>
-<p><a href="mrdigital_tts_studio.html">mrdigital TTS Studio</a></p>
+<header><div class="bar">
+<a class="logo" href="#">🦜 Posha Pakhi</a>
+<nav><a href="#shop">শপ</a><a href="#why">কেন আমরা</a><a href="#contact">যোগাযোগ</a><a href="https://www.facebook.com/poshapakhi24" target="_blank" rel="noopener">Facebook</a></nav>
+<a class="call" href="tel:+8801711905845">📞 01711-905845</a>
+<button class="cartbtn" onclick="openCart()">🛒 কার্ট <b id="ccount">0</b></button>
+</div></header>
+
+<div class="hero">
+<div>
+<h1>আপনার প্রিয় <span>সান কনুর</span> আর পোষা পাখির সবকিছু এক জায়গায়</h1>
+<p>Posha Pakhi — ঝিনাইদহ থেকে পোষা পাখি, মানসম্মত খাবার আর দরকারি সরঞ্জাম। অর্ডার করুন কল বা WhatsApp এ, সারাদেশে ডেলিভারি।</p>
+<a class="btn btn-org" href="#shop">শপিং শুরু করুন</a>
+<a class="btn btn-grn" href="https://wa.me/8801711905845" target="_blank" rel="noopener">WhatsApp অর্ডার</a>
+<div class="badges"><span class="badge">🦜 ১৮ লাখ+ ফলোয়ার</span><span class="badge">📍 ঝিনাইদহ</span><span class="badge">🚚 সারাদেশে ডেলিভারি</span><span class="badge">💵 ক্যাশ অন ডেলিভারি</span></div>
+</div>
+<img src="hero.webp" alt="সান কনুর পাখি">
+</div>
+
+<section id="shop">
+<h2>আমাদের পণ্য</h2>
+<p class="sub">পছন্দের পণ্য কার্টে যোগ করে WhatsApp এ অর্ডার পাঠান।</p>
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+</section>
+
+<section id="why">
+<h2>কেন Posha Pakhi?</h2>
+<p class="sub">পাখিপ্রেমীদের আস্থার নাম।</p>
+<div class="feats">
+<div class="feat"><div>🦜</div><b>সুস্থ ও টেম পাখি</b><p>নিজস্ব যত্নে বড় করা পাখি, হাতে টেম করা।</p></div>
+<div class="feat"><div>🌻</div><b>মানসম্মত খাবার</b><p>সূর্যমুখী বীজ, মিক্সড সিডসহ পুষ্টিকর খাবার।</p></div>
+<div class="feat"><div>🚚</div><b>সারাদেশে ডেলিভারি</b><p>যত্নে প্যাকেজিং করে সারাদেশে পাঠানো হয়।</p></div>
+<div class="feat"><div>📞</div><b>সরাসরি সাপোর্ট</b><p>পাখির যত্ন নিয়ে যেকোনো পরামর্শে কল করুন 01711-905845।</p></div>
+</div>
+</section>
+
+<footer id="contact"><div class="foot">
+<b style="color:var(--txt);font-size:19px">🦜 Posha Pakhi</b><br>
+📍 Johan Dream Valley Park &amp; Resort, ঝিনাইদহ, বাংলাদেশ<br>
+📞 ফোন / WhatsApp: <a href="tel:+8801711905845" style="color:var(--yel)">01711-905845</a><br>
+📘 Facebook: <a href="https://www.facebook.com/poshapakhi24" target="_blank" rel="noopener" style="color:var(--yel)">facebook.com/poshapakhi24</a><br>
+🕐 সবসময় খোলা
+</div></footer>
+
+<div class="drawer" id="drawer" onclick="if(event.target===this)closeCart()">
+<div class="panel">
+<button class="close" onclick="closeCart()">✕</button>
+<h3>🛒 আপনার কার্ট</h3>
+<div id="items"></div>
+<div class="total"><span>মোট</span><span id="total">৳0</span></div>
+<input id="cname" placeholder="আপনার নাম">
+<input id="cphone" placeholder="মোবাইল নম্বর" inputmode="tel">
+<textarea id="caddr" rows="2" placeholder="ডেলিভারির ঠিকানা"></textarea>
+<button class="btn btn-grn wfull" onclick="order()">WhatsApp এ অর্ডার পাঠান</button>
+<a class="btn btn-org wfull" href="tel:+8801711905845">কল করে অর্ডার করুন</a>
+</div></div>
+<div class="toast" id="toast">কার্টে যোগ হয়েছে ✓</div>
+
+<script>
+// পণ্য ও দাম এখান থেকে বদলানো যাবে
+const PRODUCTS=[
+{id:1,name:"সান কনুর (টেম বেবি)",cat:"পাখি",price:45000,old:52000,emoji:"🦜",bg:"linear-gradient(135deg,#3a2a00,#7a3c00)",desc:"হাতে টেম করা, সুস্থ সান কনুর বেবি। রঙিন ও বন্ধুসুলভ।"},
+{id:2,name:"সান কনুর জোড়া (ব্রিডিং পেয়ার)",cat:"পাখি",price:85000,old:95000,emoji:"🦜",bg:"linear-gradient(135deg,#003a1e,#7a3c00)",desc:"ব্রিডিংয়ের জন্য প্রস্তুত সুস্থ জোড়া সান কনুর।"},
+{id:3,name:"ককাটেল পাখি",cat:"পাখি",price:6500,old:7500,emoji:"🐦",bg:"linear-gradient(135deg,#333,#665500)",desc:"শান্ত স্বভাবের টেম ককাটেল, নতুনদের জন্য উপযুক্ত।"},
+{id:4,name:"বাজরিগার জোড়া",cat:"পাখি",price:1200,old:1500,emoji:"🐤",bg:"linear-gradient(135deg,#003a3a,#00551e)",desc:"রঙিন বাজরিগার জোড়া, সহজ যত্ন।"},
+{id:5,name:"সূর্যমুখী বীজ (১ কেজি)",cat:"খাবার",price:350,old:420,emoji:"🌻",bg:"linear-gradient(135deg,#4a3800,#7a5c00)",desc:"শীতে পাখির জন্য পুষ্টিকর সূর্যমুখী বীজ।"},
+{id:6,name:"মিক্সড সিড (১ কেজি)",cat:"খাবার",price:280,old:340,emoji:"🌾",bg:"linear-gradient(135deg,#2e3a00,#556b00)",desc:"সব ধরনের পোষা পাখির জন্য সুষম মিক্সড সিড।"},
+{id:7,name:"হ্যান্ড ফিডিং ফর্মুলা (৫০০ গ্রাম)",cat:"খাবার",price:950,old:1100,emoji:"🍼",bg:"linear-gradient(135deg,#3a0030,#6b0055)",desc:"বেবি পাখির জন্য হ্যান্ড ফিডিং ফর্মুলা।"},
+{id:8,name:"পাখির খাঁচা (বড়)",cat:"সরঞ্জাম",price:2800,old:3400,emoji:"🏠",bg:"linear-gradient(135deg,#10233a,#1d4a6b)",desc:"মজবুত বড় খাঁচা, ট্রে ও পার্চসহ।"},
+{id:9,name:"খাবার ও পানির বাটি সেট",cat:"সরঞ্জাম",price:450,old:600,emoji:"🍽️",bg:"linear-gradient(135deg,#3a1020,#6b1d3a)",desc:"স্টিলের খাবার ও পানির বাটি সেট।"},
+{id:10,name:"পাখির খেলনা সেট",cat:"সরঞ্জাম",price:650,old:800,emoji:"🎠",bg:"linear-gradient(135deg,#2a0050,#4a1d8f)",desc:"রঙিন ঝুলন্ত খেলনা, পাখিকে সক্রিয় রাখে।"},
+{id:11,name:"কাটলবোন (ক্যালসিয়াম)",cat:"সরঞ্জাম",price:180,old:250,emoji:"🦴",bg:"linear-gradient(135deg,#333a3a,#556b6b)",desc:"ঠোঁট ও হাড়ের জন্য ক্যালসিয়ামের উৎস।"},
+{id:12,name:"পার্চ স্ট্যান্ড (কাঠের)",cat:"সরঞ্জাম",price:850,old:1000,emoji:"🌿",bg:"linear-gradient(135deg,#1e3a10,#3a6b1d)",desc:"প্রাকৃতিক কাঠের পার্চ স্ট্যান্ড।"}
+];
+const WA="8801711905845";
+let cart=JSON.parse(localStorage.getItem("pp_cart")||"{}");
+let filter="সব";
+const cats=["সব",...new Set(PRODUCTS.map(p=>p.cat))];
+document.getElementById("chips").innerHTML=cats.map(c=>`<button class="chip${c===filter?' on':''}" onclick="setFilter('${c}')">${c}</button>`).join("");
+function setFilter(c){filter=c;document.querySelectorAll(".chip").forEach(e=>e.classList.toggle("on",e.textContent===c));render()}
+function render(){
+ document.getElementById("grid").innerHTML=PRODUCTS.filter(p=>filter==="সব"||p.cat===filter).map(p=>`
+ <div class="prod"><div class="thumb" style="background:${p.bg}">${p.emoji}</div>
+ <div class="in"><span class="cat">${p.cat}</span><h3>${p.name}</h3><p>${p.desc}</p>
+ <div class="price">৳${p.price.toLocaleString("en-IN")} <s>৳${p.old.toLocaleString("en-IN")}</s></div>
+ <button class="add" onclick="add(${p.id})">কার্টে যোগ করুন</button></div></div>`).join("");
+}
+function save(){localStorage.setItem("pp_cart",JSON.stringify(cart));badge()}
+function badge(){document.getElementById("ccount").textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function add(id){cart[id]=(cart[id]||0)+1;save();toast()}
+function toast(){const t=document.getElementById("toast");t.style.display="block";setTimeout(()=>t.style.display="none",1400)}
+function openCart(){document.getElementById("drawer").classList.add("open");renderCart()}
+function closeCart(){document.getElementById("drawer").classList.remove("open")}
+function chg(id,d){cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];save();renderCart()}
+function renderCart(){
+ const ids=Object.keys(cart);
+ document.getElementById("items").innerHTML=ids.length?ids.map(id=>{const p=PRODUCTS.find(x=>x.id==id);return `
+ <div class="item"><span style="font-size:26px">${p.emoji}</span><span class="n">${p.name}<br><b style="color:var(--yel)">৳${(p.price*cart[id]).toLocaleString("en-IN")}</b></span>
+ <span class="qty"><button onclick="chg(${id},-1)">−</button>${cart[id]}<button onclick="chg(${id},1)">+</button></span></div>`}).join("")
+ :"<p style='color:var(--mut)'>কার্ট খালি। পণ্য যোগ করুন।</p>";
+ document.getElementById("total").textContent="৳"+ids.reduce((s,id)=>s+PRODUCTS.find(x=>x.id==id).price*cart[id],0).toLocaleString("en-IN");
+}
+function order(){
+ const ids=Object.keys(cart);
+ if(!ids.length){alert("আগে কার্টে পণ্য যোগ করুন");return}
+ const name=document.getElementById("cname").value.trim(),phone=document.getElementById("cphone").value.trim(),addr=document.getElementById("caddr").value.trim();
+ if(!name||!phone||!addr){alert("নাম, মোবাইল নম্বর ও ঠিকানা দিন");return}
+ let msg="আসসালামু আলাইকুম, Posha Pakhi থেকে অর্ডার করতে চাই:\n\n";
+ ids.forEach(id=>{const p=PRODUCTS.find(x=>x.id==id);msg+=`• ${p.name} × ${cart[id]} = ৳${(p.price*cart[id]).toLocaleString("en-IN")}\n`});
+ msg+=`\nমোট: ${document.getElementById("total").textContent}\n\nনাম: ${name}\nমোবাইল: ${phone}\nঠিকানা: ${addr}`;
+ window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(msg),"_blank");
+}
+render();badge();
+</script>
 </body>
 </html>
